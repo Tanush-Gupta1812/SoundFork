@@ -177,6 +177,7 @@ public sealed class OutputPipeline : IDisposable
         {
             int targetChannels = _target.Format.Channels;
             int bufferFrames = _target.BufferFrameCount;
+            bool primed = false;
 
             while (true)
             {
@@ -201,10 +202,23 @@ public sealed class OutputPipeline : IDisposable
                 int fillFrames = _ring.AvailableReadFrames;
                 Volatile.Write(ref _lastFillRatio, fillFrames / (double)_targetFillFrames);
 
+                Span<float> renderSpan = _renderScratch.AsSpan(0, framesToWrite * targetChannels);
+                if (!primed)
+                {
+                    if (fillFrames < _targetFillFrames)
+                    {
+                        renderSpan.Clear();
+                        _meter.Process(renderSpan);
+                        _target.WriteFrames(renderSpan);
+                        continue;
+                    }
+
+                    primed = true;
+                }
+
                 double driftFactor = _driftController.Update(fillFrames, _targetFillFrames);
                 double stepRatio = _baseRateRatio * driftFactor;
 
-                Span<float> renderSpan = _renderScratch.AsSpan(0, framesToWrite * targetChannels);
                 _resampler.PullFromRing(_ring, renderSpan, framesToWrite, stepRatio);
 
                 _delayLine.DelayMs = _config.DelayMs;

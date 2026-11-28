@@ -1,0 +1,692 @@
+<Page
+    x:Class="SoundFork.App.Views.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tb="using:H.NotifyIcon"
+    xmlns:vm="using:SoundFork.App.ViewModels">
+
+    <Grid x:Name="RootGrid" Background="{ThemeResource SfBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- System Tray Icon -->
+        <tb:TaskbarIcon
+            x:Name="TrayIcon"
+            ToolTipText="SoundFork"
+            DoubleClickCommand="{x:Bind RestoreWindowCommand}">
+            <tb:TaskbarIcon.ContextFlyout>
+                <MenuFlyout>
+                    <ToggleMenuFlyoutItem
+                        Text="Master mirroring"
+                        IsChecked="{x:Bind ViewModel.MasterEnabled, Mode=TwoWay}" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="Open SoundFork" Click="OnTrayOpenClick" />
+                    <MenuFlyoutItem Text="Exit" Click="OnTrayExitClick" />
+                </MenuFlyout>
+            </tb:TaskbarIcon.ContextFlyout>
+        </tb:TaskbarIcon>
+
+        <!-- 1. Custom Title Bar -->
+        <Grid
+            x:Name="AppTitleBar"
+            Grid.Row="0"
+            Padding="16,0,140,0"
+            BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+            BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Border
+                    Width="22"
+                    Height="22"
+                    CornerRadius="6"
+                    Background="{ThemeResource SfSurfaceHighBrush}">
+                    <FontIcon
+                        Glyph="&#xE7F5;"
+                        FontSize="13"
+                        Foreground="{ThemeResource SfPrimaryBrush}" />
+                </Border>
+                <TextBlock
+                    Text="SoundFork"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource SfOnSurfaceBrush}"
+                    VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Settings Button placed in top-right before caption buttons -->
+        <Button
+            Grid.Row="0"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center"
+            Margin="0,0,144,0"
+            Width="32"
+            Height="28"
+            Padding="0"
+            Background="Transparent"
+            BorderThickness="0"
+            ToolTipService.ToolTip="Settings"
+            Command="{x:Bind ViewModel.OpenSettingsCommand}">
+            <FontIcon Glyph="&#xE713;" FontSize="14" Foreground="{ThemeResource SfOnSurfaceVariantBrush}" />
+        </Button>
+
+        <!-- 2. Main Content (Main View) -->
+        <ScrollViewer
+            Grid.Row="1"
+            Padding="24,20"
+            Visibility="{x:Bind ViewModel.IsSettingsOpen, Mode=OneWay, Converter={StaticResource InvBoolToVis}}">
+            <StackPanel Spacing="16">
+
+                <!-- Status Strip -->
+                <Border
+                    Background="{ThemeResource SfSurfaceBrush}"
+                    BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource SfCornerDefault}"
+                    Padding="20,16">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <ToggleSwitch
+                            Grid.Column="0"
+                            IsOn="{x:Bind ViewModel.MasterEnabled, Mode=TwoWay}"
+                            MinWidth="0"
+                            OnContent=""
+                            OffContent=""
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="Master SoundFork switch" />
+
+                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock
+                                    Text="{x:Bind ViewModel.StatusHeadline, Mode=OneWay}"
+                                    FontSize="18"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource SfOnSurfaceBrush}" />
+                                <Border
+                                    Background="{ThemeResource SfSurfaceHighBrush}"
+                                    BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="99"
+                                    Padding="8,2"
+                                    VerticalAlignment="Center">
+                                    <TextBlock
+                                        Text="{x:Bind ViewModel.StatusPillText, Mode=OneWay}"
+                                        FontSize="11"
+                                        Foreground="{ThemeResource SfOnSurfaceVariantBrush}" />
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE7F5;" FontSize="13" Foreground="{ThemeResource SfPrimaryBrush}" />
+                                <TextBlock
+                                    FontSize="12"
+                                    Foreground="{ThemeResource SfOnSurfaceVariantBrush}">
+                                    <Run Text="Virtual speaker: " />
+                                    <Run Text="{x:Bind ViewModel.VirtualDeviceDisplayName, Mode=OneWay}" FontWeight="SemiBold" />
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Button
+                            Grid.Column="2"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource SfPrimaryContainerBrush}"
+                            Foreground="{ThemeResource SfOnPrimaryContainerBrush}"
+                            CornerRadius="{StaticResource SfCornerSm}"
+                            Padding="14,8"
+                            Command="{x:Bind ViewModel.OpenSoundSettingsCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE73E;" FontSize="14" />
+                                <TextBlock Text="{x:Bind ViewModel.DefaultButtonLabel, Mode=OneWay}" FontWeight="Medium" FontSize="13" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Inline Setup Banner (VB-CABLE missing) -->
+                <Border
+                    Visibility="{x:Bind ViewModel.IsVirtualDeviceInstalled, Mode=OneWay, Converter={StaticResource InvBoolToVis}}"
+                    Background="{ThemeResource SfSurfaceLowBrush}"
+                    BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource SfCornerDefault}"
+                    Padding="16,12">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            Grid.Column="0"
+                            TextWrapping="Wrap"
+                            FontSize="12"
+                            Foreground="{ThemeResource SfOnSurfaceVariantBrush}"
+                            Text="VB-CABLE was not detected. Install VB-Audio Virtual Cable, then click Refresh so SoundFork can capture 'CABLE Input' and mirror it to your speakers." />
+                        <Button
+                            Grid.Column="1"
+                            Content="Refresh devices"
+                            CornerRadius="{StaticResource SfCornerSm}"
+                            Command="{x:Bind ViewModel.RefreshDevicesCommand}" />
+                    </Grid>
+                </Border>
+
+                <!-- Inline Instructions after "Set as Windows default" -->
+                <Border
+                    Visibility="{x:Bind ViewModel.ShowDefaultInstructions, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                    Background="{ThemeResource SfSurfaceLowBrush}"
+                    BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource SfCornerDefault}"
+                    Padding="16,10">
+                    <TextBlock
+                        FontSize="12"
+                        TextWrapping="Wrap"
+                        Foreground="{ThemeResource SfOnSurfaceVariantBrush}"
+                        Text="In Windows Sound settings, choose 'CABLE Input (VB-Audio Virtual Cable)' under Output so system audio routes through SoundFork." />
+                </Border>
+
+                <!-- Fewer than 2 devices hint -->
+                <Border
+                    Visibility="{x:Bind ViewModel.ShowFewerThanTwoHint, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                    Background="{ThemeResource SfSurfaceLowBrush}"
+                    BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource SfCornerDefault}"
+                    Padding="16,10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE946;" FontSize="15" Foreground="{ThemeResource SfPrimaryBrush}" />
+                        <TextBlock
+                            FontSize="12"
+                            Foreground="{ThemeResource SfOnSurfaceVariantBrush}"
+                            Text="Select one more device below to play audio on two or more outputs at once." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Disconnected / Reconnecting Warning Banner -->
+                <Border
+                    Visibility="{x:Bind ViewModel.HasReconnectingDevice, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                    Background="{ThemeResource SfErrorContainerBrush}"
+                    BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource SfCornerDefault}"
+                    Padding="16,10">
+                    <Grid>
+                        <TextBlock
+                            Text="{x:Bind ViewModel.ReconnectingBannerText, Mode=OneWay}"
+                            FontSize="12"
+                            Foreground="{ThemeResource SfOnErrorContainerBrush}" />
+                        <TextBlock
+                            Text="Reconnecting..."
+                            HorizontalAlignment="Right"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource SfOnErrorContainerBrush}" />
+                    </Grid>
+                </Border>
+
+                <!-- Output Devices Header -->
+                <Grid Padding="4,0">
+                    <TextBlock
+                        Text="Output devices"
+                        FontSize="13"
+                        FontWeight="Medium"
+                        Foreground="{ThemeResource SfOnSurfaceVariantBrush}" />
+                    <TextBlock
+                        Text="{x:Bind ViewModel.DeviceSummaryText, Mode=OneWay}"
+                        HorizontalAlignment="Right"
+                        FontSize="12"
+                        Foreground="{ThemeResource SfOutlineBrush}" />
+                </Grid>
+
+                <!-- Output Devices List -->
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Devices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:OutputDeviceViewModel">
+                            <Border
+                                Margin="0,0,0,10"
+                                Background="{ThemeResource SfSurfaceBrush}"
+                                BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource SfCornerDefault}"
+                                Padding="16,12">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="5*" />
+                                        <ColumnDefinition Width="4*" />
+                                        <ColumnDefinition Width="3*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Checkbox + Icon + Name + Badges -->
+                                    <Grid Grid.Column="0" ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <CheckBox
+                                            Grid.Column="0"
+                                            MinWidth="0"
+                                            IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                            IsEnabled="{x:Bind IsConnected, Mode=OneWay}"
+                                            VerticalAlignment="Center" />
+
+                                        <Border
+                                            Grid.Column="1"
+                                            Width="38"
+                                            Height="38"
+                                            CornerRadius="{StaticResource SfCornerSm}"
+                                            Background="{ThemeResource SfSurfaceHighBrush}">
+                                            <FontIcon
+                                                Glyph="{x:Bind TransportGlyph}"
+                                                FontSize="17"
+                                                Foreground="{ThemeResource SfPrimaryBrush}" />
+                                        </Border>
+
+                                        <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock
+                                                    Text="{x:Bind FriendlyName}"
+                                                    FontSize="14"
+                                                    FontWeight="SemiBold"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    MaxWidth="190"
+                                                    Foreground="{ThemeResource SfOnSurfaceBrush}" />
+                                                <Border
+                                                    Background="{ThemeResource SfSurfaceHighBrush}"
+                                                    BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="4"
+                                                    Padding="6,1">
+                                                    <TextBlock
+                                                        Text="{x:Bind TransportLabel}"
+                                                        FontSize="10"
+                                                        Foreground="{ThemeResource SfPrimaryBrush}" />
+                                                </Border>
+                                                <Border
+                                                    Visibility="{x:Bind IsHandsFreeWarning, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                                    Background="{ThemeResource SfErrorContainerBrush}"
+                                                    CornerRadius="4"
+                                                    Padding="6,1"
+                                                    ToolTipService.ToolTip="Bluetooth headset is in Hands-Free (mono) mode. Switch to Stereo (A2DP) in Windows for full quality.">
+                                                    <TextBlock
+                                                        Text="Hands-Free (Mono)"
+                                                        FontSize="10"
+                                                        Foreground="{ThemeResource SfOnErrorContainerBrush}" />
+                                                </Border>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <Ellipse Width="6" Height="6" Fill="{ThemeResource SfSuccessBrush}" VerticalAlignment="Center" />
+                                                <TextBlock
+                                                    Text="{x:Bind ConnectionStatusText, Mode=OneWay}"
+                                                    FontSize="12"
+                                                    Foreground="{ThemeResource SfOnSurfaceVariantBrush}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Volume Slider + Mute + Live Level Meter -->
+                                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="38" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button
+                                                Grid.Column="0"
+                                                Width="28"
+                                                Height="28"
+                                                Padding="0"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Command="{x:Bind ToggleMuteCommand}"
+                                                IsEnabled="{x:Bind IsConnected, Mode=OneWay}"
+                                                ToolTipService.ToolTip="Mute">
+                                                <FontIcon Glyph="&#xE767;" FontSize="14" Foreground="{ThemeResource SfOnSurfaceVariantBrush}" />
+                                            </Button>
+                                            <Slider
+                                                Grid.Column="1"
+                                                Minimum="0"
+                                                Maximum="100"
+                                                Value="{x:Bind VolumePercent, Mode=TwoWay}"
+                                                IsEnabled="{x:Bind IsConnected, Mode=OneWay}"
+                                                VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Grid.Column="2"
+                                                Text="{x:Bind VolumeDisplay, Mode=OneWay}"
+                                                FontSize="12"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Foreground="{ThemeResource SfOnSurfaceBrush}" />
+                                        </Grid>
+                                        <ProgressBar
+                                            Margin="36,0,46,0"
+                                            Minimum="0"
+                                            Maximum="100"
+                                            Value="{x:Bind PeakLevelPercent, Mode=OneWay}"
+                                            Height="4"
+                                            Foreground="{ThemeResource SfPrimaryContainerBrush}"
+                                            Background="{ThemeResource SfSurfaceLowestBrush}" />
+                                    </StackPanel>
+
+                                    <!-- Delay Offset Stepper (0-500 ms) -->
+                                    <StackPanel
+                                        Grid.Column="2"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Spacing="8">
+                                        <TextBlock
+                                            Text="Delay"
+                                            FontSize="12"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource SfOutlineBrush}" />
+                                        <Border
+                                            Background="{ThemeResource SfSurfaceLowBrush}"
+                                            BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="{StaticResource SfCornerSm}"
+                                            Padding="2">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <Button
+                                                    Width="28"
+                                                    Height="28"
+                                                    Padding="0"
+                                                    Content="-"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Command="{x:Bind StepDelayCommand}"
+                                                    CommandParameter="-5"
+                                                    IsEnabled="{x:Bind IsConnected, Mode=OneWay}" />
+                                                <TextBlock
+                                                    Text="{x:Bind DelayDisplay, Mode=OneWay}"
+                                                    Width="58"
+                                                    TextAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="12"
+                                                    Foreground="{ThemeResource SfOnSurfaceBrush}" />
+                                                <Button
+                                                    Width="28"
+                                                    Height="28"
+                                                    Padding="0"
+                                                    Content="+"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Command="{x:Bind StepDelayCommand}"
+                                                    CommandParameter="5"
+                                                    IsEnabled="{x:Bind IsConnected, Mode=OneWay}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Settings View Overlay -->
+        <ScrollViewer
+            Grid.Row="1"
+            Padding="24,20"
+            Visibility="{x:Bind ViewModel.IsSettingsOpen, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+            <StackPanel Spacing="16">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Button
+                        Content="Back"
+                        CornerRadius="{StaticResource SfCornerSm}"
+                        Command="{x:Bind ViewModel.CloseSettingsCommand}" />
+                    <TextBlock
+                        Text="Settings"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource SfOnSurfaceBrush}" />
+                </StackPanel>
+
+                <Grid ColumnSpacing="20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="7*" />
+                        <ColumnDefinition Width="5*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Spacing="16">
+                        <Border
+                            Background="{ThemeResource SfSurfaceBrush}"
+                            BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{StaticResource SfCornerDefault}"
+                            Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="General" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource SfOnSurfaceVariantBrush}" />
+                                <ToggleSwitch Header="Start with Windows" IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}" />
+                                <ToggleSwitch Header="Minimize to tray" IsOn="{x:Bind ViewModel.MinimizeToTray, Mode=TwoWay}" />
+                                <ToggleSwitch Header="Restore last devices" IsOn="{x:Bind ViewModel.RestoreLastDevices, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Background="{ThemeResource SfSurfaceBrush}"
+                            BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{StaticResource SfCornerDefault}"
+                            Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Audio &amp; appearance" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource SfOnSurfaceVariantBrush}" />
+                                <TextBlock Text="Buffer size" FontSize="13" Foreground="{ThemeResource SfOnSurfaceBrush}" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="Low latency" Tag="LowLatency" Click="OnBufferProfileClick" />
+                                    <Button Content="Balanced" Tag="Balanced" Click="OnBufferProfileClick" />
+                                    <Button Content="Stable" Tag="Stable" Click="OnBufferProfileClick" />
+                                </StackPanel>
+                                <ComboBox
+                                    Header="Theme"
+                                    SelectedItem="{x:Bind ViewModel.SelectedTheme, Mode=TwoWay}">
+                                    <x:String>Dark</x:String>
+                                    <x:String>Light</x:String>
+                                    <x:String>System</x:String>
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="16">
+                        <Border
+                            Background="{ThemeResource SfSurfaceBrush}"
+                            BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{StaticResource SfCornerDefault}"
+                            Padding="16">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Virtual speaker" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource SfOnSurfaceVariantBrush}" />
+                                <TextBlock Text="{x:Bind ViewModel.VirtualDeviceDisplayName, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource SfOnSurfaceBrush}" />
+                                <TextBlock
+                                    TextWrapping="Wrap"
+                                    FontSize="12"
+                                    Foreground="{ThemeResource SfOnSurfaceVariantBrush}"
+                                    Text="Supports SoundFork Speaker (Phase 3 driver) or user-installed VB-CABLE. Installing or uninstalling the driver requires administrator permission." />
+                                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                    <Button Content="Install / Reinstall" Command="{x:Bind ViewModel.InstallDriverCommand}" CornerRadius="{StaticResource SfCornerSm}" />
+                                    <Button Content="Uninstall" Command="{x:Bind ViewModel.UninstallDriverCommand}" CornerRadius="{StaticResource SfCornerSm}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Background="{ThemeResource SfSurfaceBrush}"
+                            BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{StaticResource SfCornerDefault}"
+                            Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Diagnostics" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource SfOnSurfaceVariantBrush}" />
+                                <TextBlock Text="Save recent device and sync logs to a local file." FontSize="12" Foreground="{ThemeResource SfOnSurfaceVariantBrush}" TextWrapping="Wrap" />
+                                <Button Content="Export logs" Click="OnExportLogsClick" CornerRadius="{StaticResource SfCornerSm}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 3. Footer Bar -->
+        <Border
+            Grid.Row="2"
+            Background="{ThemeResource SfSurfaceLowBrush}"
+            BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="24,12">
+            <Grid>
+                <TextBlock
+                    FontSize="12"
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource SfOnSurfaceVariantBrush}"
+                    Text="Master volume &amp; mute follow your Windows virtual speaker control." />
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                    <Button
+                        CornerRadius="{StaticResource SfCornerSm}"
+                        Background="{ThemeResource SfSurfaceHighBrush}"
+                        Command="{x:Bind ViewModel.OpenSyncDialogCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE895;" FontSize="14" Foreground="{ThemeResource SfPrimaryBrush}" />
+                            <TextBlock Text="Sync devices" FontSize="13" />
+                        </StackPanel>
+                    </Button>
+
+                    <ComboBox
+                        PlaceholderText="Preset"
+                        MinWidth="140"
+                        ItemsSource="{x:Bind ViewModel.PresetNames}"
+                        SelectedItem="{x:Bind ViewModel.SelectedPresetName, Mode=TwoWay}" />
+
+                    <Button
+                        Content="Save preset"
+                        CornerRadius="{StaticResource SfCornerSm}"
+                        Click="OnSavePresetClick" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Sync Devices Modal Overlay -->
+        <Grid
+            Grid.RowSpan="3"
+            Background="#B00B0E15"
+            Visibility="{x:Bind ViewModel.IsSyncDialogOpen, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+            <Border
+                Width="640"
+                MaxWidth="680"
+                MaxHeight="560"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Background="{ThemeResource SfSurfaceBrush}"
+                BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                BorderThickness="1"
+                CornerRadius="{StaticResource SfCornerLg}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border
+                        Grid.Row="0"
+                        Padding="20,16"
+                        Background="{ThemeResource SfSurfaceLowBrush}"
+                        BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                        BorderThickness="0,0,0,1">
+                        <Grid>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Sync devices" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource SfOnSurfaceBrush}" />
+                                <TextBlock Text="Adjust until you hear one click (0–500 ms)." FontSize="12" Foreground="{ThemeResource SfOnSurfaceVariantBrush}" />
+                            </StackPanel>
+                            <Button
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Content="✕"
+                                Command="{x:Bind ViewModel.CloseSyncDialogCommand}" />
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" Padding="20,16">
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.Devices}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:OutputDeviceViewModel">
+                                    <Border
+                                        Margin="0,0,0,12"
+                                        Background="{ThemeResource SfSurfaceLowBrush}"
+                                        BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="{StaticResource SfCornerDefault}"
+                                        Padding="14">
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock
+                                                    Grid.Column="0"
+                                                    Text="{x:Bind FriendlyName}"
+                                                    FontWeight="SemiBold"
+                                                    FontSize="14"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                                    <Button Content="-5" Command="{x:Bind StepDelayCommand}" CommandParameter="-5" />
+                                                    <TextBlock Text="{x:Bind DelayDisplay, Mode=OneWay}" Width="64" TextAlignment="Center" VerticalAlignment="Center" />
+                                                    <Button Content="+5" Command="{x:Bind StepDelayCommand}" CommandParameter="5" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <Slider Minimum="0" Maximum="500" StepFrequency="5" Value="{x:Bind DelayMs, Mode=TwoWay}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <Border
+                        Grid.Row="2"
+                        Padding="20,14"
+                        Background="{ThemeResource SfSurfaceLowBrush}"
+                        BorderBrush="{ThemeResource SfOutlineVariantBrush}"
+                        BorderThickness="0,1,0,0">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                <Button
+                                    Content="Play / Pause test click"
+                                    Command="{x:Bind ViewModel.ToggleTestClickCommand}" />
+                                <Button
+                                    Content="Auto-estimate"
+                                    Command="{x:Bind ViewModel.AutoEstimateDelaysCommand}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button Content="Reset" Command="{x:Bind ViewModel.ResetSyncDelaysCommand}" />
+                                <Button
+                                    Content="Save"
+                                    Background="{ThemeResource SfPrimaryContainerBrush}"
+                                    Foreground="{ThemeResource SfOnPrimaryContainerBrush}"
+                                    Command="{x:Bind ViewModel.SaveSyncDelaysCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

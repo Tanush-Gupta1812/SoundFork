@@ -13,4 +13,6 @@ public interface IAudioDeviceProvider : IDisposable
     IAudioCaptureSource CreateLoopbackCapture(string endpointId, BufferProfile profile);
 
     IAudioRenderTarget CreateRenderTarget(string endpointId, BufferProfile profile);
+
+    int GetEstimatedLatencyMs(string endpointId);
 }

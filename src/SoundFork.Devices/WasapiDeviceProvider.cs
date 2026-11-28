@@ -97,6 +97,46 @@ public sealed class WasapiDeviceProvider : IAudioDeviceProvider
         return new WasapiRenderTarget(endpointId, device, profile);
     }
 
+    public int GetEstimatedLatencyMs(string endpointId)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        if (_enumerator.GetDevice(endpointId, out IMMDevice device) != 0)
+        {
+            return 0;
+        }
+
+        Guid iidClient = WasapiConstants.IidIAudioClient;
+        if (device.Activate(ref iidClient, 23, nint.Zero, out object clientObj) != 0)
+        {
+            return 0;
+        }
+
+        IAudioClient client = (IAudioClient)clientObj;
+        if (client.GetMixFormat(out nint fmtPtr) != 0 || fmtPtr == nint.Zero)
+        {
+            return 0;
+        }
+
+        try
+        {
+            if (client.Initialize(AudioClientShareMode.Shared, AudioClientStreamFlags.None, 0, 0, fmtPtr, nint.Zero) != 0)
+            {
+                return 0;
+            }
+
+            if (client.GetStreamLatency(out long hnsLatency) != 0)
+            {
+                return 0;
+            }
+
+            return (int)Math.Clamp(hnsLatency / 10_000L, 0, 500);
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(fmtPtr);
+        }
+    }
+
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -191,7 +231,7 @@ public sealed class WasapiDeviceProvider : IAudioDeviceProvider
         public void OnDeviceStateChanged(string pwstrDeviceId, uint dwNewState) => owner.DevicesChanged?.Invoke();
         public void OnDeviceAdded(string pwstrDeviceId) => owner.DevicesChanged?.Invoke();
         public void OnDeviceRemoved(string pwstrDeviceId) => owner.DevicesChanged?.Invoke();
-        public void OnPropertyValueChanged(string pwstrDeviceId, PropertyKey key) => owner.DevicesChanged?.Invoke();
+        public void OnPropertyValueChanged(string pwstrDeviceId, PropertyKey key) { }
 
         public void OnDefaultDeviceChanged(EDataFlow flow, ERole role, string? pwstrDefaultDeviceId)
         {

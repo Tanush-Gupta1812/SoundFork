@@ -40,4 +40,18 @@ public sealed class DelayLineTests
         delay.DelayMs = 900;
         Assert.Equal(500, delay.DelayMs);
     }
+
+    [Fact]
+    public void ComputeDelays_DelaysFasterDevicesToMatchSlowest()
+    {
+        Dictionary<string, int> latencies = new()
+        {
+            ["laptop"] = 12,
+            ["bluetooth"] = 180
+        };
+
+        Dictionary<string, int> delays = LatencyCompensationCalculator.ComputeDelays(latencies);
+        Assert.Equal(168, delays["laptop"]);
+        Assert.Equal(0, delays["bluetooth"]);
+    }
 }
