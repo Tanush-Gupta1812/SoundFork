@@ -65,6 +65,7 @@ public sealed class MirroringEngine : IDisposable
     private readonly List<OutputBranchConfig> _configs = [];
     private readonly Dictionary<string, OutputPipeline> _pipelines = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, DateTimeOffset> _nextReconnectUtc = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, int> _reconnectAttempts = new(StringComparer.OrdinalIgnoreCase);
     private OutputPipeline[] _activePipelinesSnapshot = [];
 
     private IAudioCaptureSource? _captureSource;
@@ -78,6 +79,9 @@ public sealed class MirroringEngine : IDisposable
     private int _disposed;
     private CancellationTokenSource? _watchdogCts;
     private Task? _watchdogTask;
+    private int _calibrationActive;
+    private CancellationTokenSource? _calibrationCts;
+    private Task? _calibrationTask;
 
     public MirroringEngine(IAudioDeviceProvider deviceProvider, ILogger<MirroringEngine> logger)
     {
@@ -224,6 +228,27 @@ public sealed class MirroringEngine : IDisposable
         _controlSignal.Dispose();
     }
 
+    public void SetCalibrationMode(bool enabled)
+    {
+        Volatile.Write(ref _calibrationActive, enabled ? 1 : 0);
+        lock (_stateLock)
+        {
+            if (enabled && _calibrationTask is null && Volatile.Read(ref _running) != 0)
+            {
+                _calibrationCts = new CancellationTokenSource();
+                CancellationToken token = _calibrationCts.Token;
+                _calibrationTask = Task.Run(() => CalibrationLoopAsync(token), CancellationToken.None);
+            }
+            else if (!enabled && _calibrationCts is not null)
+            {
+                _calibrationCts.Cancel();
+                _calibrationCts.Dispose();
+                _calibrationCts = null;
+                _calibrationTask = null;
+            }
+        }
+    }
+
     private void StartCaptureInternal(string captureEndpointId, BufferProfile profile)
     {
         Volatile.Write(ref _captureFaulted, 0);
@@ -302,13 +327,21 @@ public sealed class MirroringEngine : IDisposable
             pipeline.Start();
             _pipelines[cfg.EndpointId] = pipeline;
             _nextReconnectUtc.Remove(cfg.EndpointId);
+            _reconnectAttempts.Remove(cfg.EndpointId);
             RefreshPipelineSnapshotInternal();
             LogOutputStarted(_logger, cfg.EndpointId, null);
         }
         catch (Exception ex)
         {
-            LogOutputStartFailed(_logger, cfg.EndpointId, ex);
-            _nextReconnectUtc[cfg.EndpointId] = DateTimeOffset.UtcNow.AddSeconds(1);
+            int attempt = _reconnectAttempts.TryGetValue(cfg.EndpointId, out int prev) ? prev + 1 : 1;
+            _reconnectAttempts[cfg.EndpointId] = attempt;
+            int delaySeconds = Math.Min(15, 1 << Math.Min(attempt - 1, 4));
+            if (attempt <= 2)
+            {
+                LogOutputStartFailed(_logger, cfg.EndpointId, ex);
+            }
+
+            _nextReconnectUtc[cfg.EndpointId] = DateTimeOffset.UtcNow.AddSeconds(delaySeconds);
         }
     }
 
@@ -365,6 +398,12 @@ public sealed class MirroringEngine : IDisposable
 
                 int sampleCount = framesRead * channels;
                 Span<float> span = _captureScratch.AsSpan(0, sampleCount);
+
+                // When calibration test click is active, suppress live capture audio so only the test click plays.
+                if (Volatile.Read(ref _calibrationActive) != 0)
+                {
+                    continue;
+                }
 
                 // Apply virtual/default speaker's Windows volume & mute once as master control.
                 bool masterMuted = capture.EndpointMuted;
@@ -452,6 +491,56 @@ public sealed class MirroringEngine : IDisposable
             }
 
             await Task.Yield();
+        }
+    }
+
+    private async Task CalibrationLoopAsync(CancellationToken cancellationToken)
+    {
+        const int sampleRate = 48000;
+        const int channels = 2;
+        const int blockFrames = 480; // 10 ms
+        const int clickPeriodFrames = 36000; // 750 ms
+        const int clickDurationFrames = 720; // 15 ms
+
+        float[] buffer = new float[blockFrames * channels];
+        int frameCounter = 0;
+
+        using PeriodicTimer timer = new(TimeSpan.FromMilliseconds(10));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
+            {
+                if (Volatile.Read(ref _calibrationActive) == 0)
+                {
+                    break;
+                }
+
+                for (int f = 0; f < blockFrames; f++)
+                {
+                    int posInPeriod = frameCounter % clickPeriodFrames;
+                    float sample = 0.0f;
+                    if (posInPeriod < clickDurationFrames)
+                    {
+                        double env = Math.Sin(Math.PI * posInPeriod / clickDurationFrames);
+                        double osc = Math.Sin(2.0 * Math.PI * 1000.0 * posInPeriod / sampleRate);
+                        sample = (float)(0.35 * env * osc);
+                    }
+
+                    buffer[f * channels] = sample;
+                    buffer[(f * channels) + 1] = sample;
+                    frameCounter++;
+                }
+
+                OutputPipeline[] pipelines = Volatile.Read(ref _activePipelinesSnapshot);
+                for (int i = 0; i < pipelines.Length; i++)
+                {
+                    pipelines[i].EnqueueFromCapture(buffer, blockFrames);
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected when calibration stops.
         }
     }
 }

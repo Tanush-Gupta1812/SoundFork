@@ -29,8 +29,8 @@ public sealed class MirroringEngineTests
 
         await engine.StartAsync("capture-1", outputs, BufferProfile.Balanced, CancellationToken.None);
 
-        // Push one block of 1.0f samples from capture
-        provider.CaptureSource.PushBlock(1.0f, frames: 480);
+        // Push one block of 1.0f samples from capture (>= 45 ms Balanced target fill)
+        provider.CaptureSource.PushBlock(1.0f, frames: 2400);
         await Task.Delay(120);
 
         // Trigger render on both targets
@@ -48,6 +48,24 @@ public sealed class MirroringEngineTests
         Assert.True(snapshots[1].IsConnected);
         Assert.InRange(provider.Targets["out-2"].MaxWrittenSample, 0.45f, 0.55f);
 
+        await engine.StopAsync(CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task CalibrationMode_GeneratesTestClickOnActiveOutputs()
+    {
+        using FakeDeviceProvider provider = new();
+        using MirroringEngine engine = new(provider, NullLogger<MirroringEngine>.Instance);
+        List<OutputBranchConfig> outputs = [new("out-1")];
+
+        await engine.StartAsync("capture-1", outputs, BufferProfile.Balanced, CancellationToken.None);
+        engine.SetCalibrationMode(true);
+        await Task.Delay(80);
+        provider.Targets["out-1"].SignalBufferReady();
+        await Task.Delay(80);
+        engine.SetCalibrationMode(false);
+
+        Assert.True(provider.Targets["out-1"].MaxWrittenSample > 0.05f);
         await engine.StopAsync(CancellationToken.None);
     }
 
@@ -70,6 +88,8 @@ public sealed class MirroringEngineTests
             Targets[endpointId] = target;
             return target;
         }
+
+        public int GetEstimatedLatencyMs(string endpointId) => 10;
 
         public void Dispose() { }
     }

@@ -436,3 +436,4 @@ FodyWeavers.xsd
 .venv/
 .dotnet/
 .nuget/packages/
+dist/
