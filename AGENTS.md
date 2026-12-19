@@ -1,37 +1,38 @@
 # SoundFork — Project Overview & Build Commands
 
-SoundFork is a Windows 10/11 (x64) desktop utility that mirrors system audio from a virtual speaker endpoint to two or more physical output devices simultaneously.
+SoundFork Is A Windows 10/11 (x64) Desktop Utility That Mirrors System Audio From A Virtual Speaker Endpoint To Two Or More Physical Output Devices Simultaneously.
 
-**Engineering Rules:** All contributors and agents must follow [.agents/rules/engineering-standards.md](.agents/rules/engineering-standards.md).
+**Engineering Rules:** All Contributors And Agents Must Follow [.agents/rules/EngineeringStandards.md](.agents/rules/EngineeringStandards.md).
 
 ## Repository Layout
 ```text
-.agents/rules/engineering-standards.md   # Mandatory engineering rules
-docs/decisions/                          # Architecture Decision Records (ADRs)
-stitch_twinwave_multi_audio_output_utility/  # UI design system & XAML reference
-src/
-├── SoundFork.Core/                      # Pure audio engine, ring buffers, resampling, drift, delay
-├── SoundFork.Devices/                   # WASAPI enumeration, notifications, IVirtualDeviceProvider
-├── SoundFork.App/                       # WinUI 3 desktop app (Phase 2)
-├── SoundFork.Cli/                       # Console test harness (Phase 1)
-└── SoundFork.Driver/                    # C++ WDK virtual speaker driver (Phase 3)
-tests/
-└── SoundFork.Core.Tests/                # Unit tests for audio engine
+.agents/rules/EngineeringStandards.md    # Mandatory Engineering Rules
+Docs/Decisions/                          # Architecture Decision Records (ADRs)
+Installer/                               # Release Packaging & Install Scripts
+Src/
+├── SoundFork.Core/                      # Pure Audio Engine, Ring Buffers, Resampling, Drift, Delay, Acoustic Sync
+├── SoundFork.Devices/                   # WASAPI Enumeration, Notifications, Mic Calibration, IVirtualDeviceProvider
+├── SoundFork.App/                       # WinUI 3 Desktop App (Phase 2)
+├── SoundFork.Cli/                       # Console Test Harness (Phase 1)
+└── SoundFork.Driver/                    # C++ WDK Virtual Speaker Driver (Phase 3)
+Tests/
+├── SoundFork.Core.Tests/                # Unit Tests For Audio Engine
+└── SoundFork.Devices.Tests/             # Unit Tests For WASAPI & Device Providers
 ```
 
 ## Build & Test Commands
-*(Requires .NET 10 SDK x64, Windows App SDK, and Visual Studio 2022 with C++ Desktop + WDK for Phase 3.)*
+*(Requires .NET 10 SDK x64, Windows App SDK, And Visual Studio 2022 With C++ Desktop + WDK For Phase 3.)*
 
 ```powershell
-# Restore & build all .NET projects
+# Restore & Build All .NET Projects
 dotnet build SoundFork.sln -c Release -p:Platform=x64
 
-# Run unit tests
-dotnet test tests/SoundFork.Core.Tests/SoundFork.Core.Tests.csproj -c Release
+# Run Unit Tests
+dotnet test SoundFork.sln -c Release -p:Platform=x64 --no-build
 
-# Run Phase 1 CLI test harness
-dotnet run --project src/SoundFork.Cli/SoundFork.Cli.csproj -c Release
+# Run Phase 1 CLI Test Harness
+dotnet run --project Src/SoundFork.Cli/SoundFork.Cli.csproj -c Release
 
-# Build Phase 3 Driver (inside WDK / VS Developer Command Prompt for x64)
-msbuild src/SoundFork.Driver/SoundFork.Driver.sln /p:Configuration=Release /p:Platform=x64
+# Build Phase 3 Driver (Inside WDK / VS Developer Command Prompt For x64)
+msbuild Src/SoundFork.Driver/SoundFork.Driver.sln /p:Configuration=Release /p:Platform=x64
 ```

@@ -1,13 +1,13 @@
 # SoundFork
 
-SoundFork is a Windows 10/11 (x64) multi-output audio mirroring utility. It captures audio from a virtual speaker endpoint and mirrors it simultaneously to two or more physical output devices (built-in speakers, wired, USB, HDMI, and Bluetooth) with per-device resampling, drift correction, delay (`0–500 ms`), volume, and mute.
+SoundFork Is A Windows 10/11 (x64) Multi-Output Audio Mirroring Utility. It Captures Audio From A Virtual Speaker Endpoint And Mirrors It Simultaneously To Two Or More Physical Output Devices (Built-In Speakers, Wired, USB, HDMI, And Bluetooth) With Per-Device Resampling, Drift Correction, Delay (`0–500 ms`), Volume, Mute, And Acoustic Mic Calibration.
 
 ## Architecture
-- `src/SoundFork.Core` — Pure audio engine: lock-free SPSC ring buffers, format/channel conversion, Catmull-Rom cubic resampling, PI drift controller, `0–500 ms` delay line, peak metering, fault isolation, and calibration click generator.
-- `src/SoundFork.Devices` — Direct WASAPI COM interop (`IAudioClient` event-driven loopback & render), `IMMNotificationClient`, Bluetooth A2DP/HFP detection, `IVirtualDeviceProvider` (`SoundForkDriverProvider` + `VbCableVirtualDeviceProvider`), and UAC `DriverInstaller`.
-- `src/SoundFork.App` — Native WinUI 3 (Windows App SDK `2.7.0`) desktop app with Mica backdrop, Dark/Light themes, system tray (`H.NotifyIcon.WinUI`), presets, Sync calibration dialog, and Settings.
-- `src/SoundFork.Cli` — Phase 1 console test harness.
-- `src/SoundFork.Driver` — Phase 3 C++ WDK render-only virtual speaker driver (`SoundFork Speaker`, derived from Microsoft `sysvad`, Ms-PL).
+- `Src/SoundFork.Core` — Pure Audio Engine: Lock-Free SPSC Ring Buffers, Format/Channel Conversion, Catmull-Rom Cubic Resampling, Critically-Damped PI Drift Controller, `0–500 ms` Delay Line, Peak Metering, Fault Isolation, Calibration Click Generator, And Cross-Correlation Chirp Analyzer.
+- `Src/SoundFork.Devices` — Direct WASAPI COM Interop (`IAudioClient` Event-Driven Loopback & Render), `IMMNotificationClient`, Bluetooth A2DP/HFP Detection, Acoustic Mic Latency Calibration, `IVirtualDeviceProvider` (`SoundForkDriverProvider` + `VbCableVirtualDeviceProvider`), And UAC `DriverInstaller`.
+- `Src/SoundFork.App` — Native WinUI 3 (Windows App SDK `2.7.0`) Desktop App With Mica Backdrop, Dark/Light/System Themes, Custom Brand Icon, System Tray (`H.NotifyIcon.WinUI`), Presets, Sync Calibration Dialog With Auto-Estimate & Measure With Mic, And Settings.
+- `Src/SoundFork.Cli` — Phase 1 Console Test Harness.
+- `Src/SoundFork.Driver` — Phase 3 C++ WDK Render-Only Virtual Speaker Driver (`SoundFork Speaker`, Derived From Microsoft `sysvad`, Ms-PL).
 
 ## Build & Test
 
@@ -15,28 +15,28 @@ SoundFork is a Windows 10/11 (x64) multi-output audio mirroring utility. It capt
 $env:DOTNET_ROOT = "$PWD\.dotnet"
 $env:PATH = "$PWD\.dotnet;$env:PATH"
 
-# Build all managed projects (warnings treated as errors)
+# Build All Managed Projects (Warnings Treated As Errors)
 dotnet build SoundFork.sln -c Release -p:Platform=x64
 
-# Run unit tests
+# Run Unit Tests
 dotnet test SoundFork.sln -c Release -p:Platform=x64 --no-build
 
-# Run the WinUI 3 Desktop App
-dotnet run --project src/SoundFork.App/SoundFork.App.csproj -c Release -p:Platform=x64
+# Run The WinUI 3 Desktop App
+dotnet run --project Src/SoundFork.App/SoundFork.App.csproj -c Release -p:Platform=x64
 ```
 
 ## Phase 3 & Phase 4 Documentation
-- **VM Driver Build & Test-Signing:** [docs/phase3-vm-driver-testing.md](docs/phase3-vm-driver-testing.md) *(never run `testsigning` on your main PC)*
-- **Driver Signing & Public Distribution Guide:** [docs/driver-signing-guide.md](docs/driver-signing-guide.md) *(Partner Center, EV cert, Attestation vs. WHCP/HLK)*
-- **Release Packaging:** Run `.\installer\package-release.ps1` to publish a self-contained `win-x64` bundle (`dist\SoundFork-win-x64.zip`) with `install-soundfork.ps1` and `uninstall-soundfork.ps1`.
+- **VM Driver Build & Test-Signing:** [Docs/Phase3VmDriverTesting.md](Docs/Phase3VmDriverTesting.md) *(Never Run `testsigning` On Your Main PC)*
+- **Driver Signing & Public Distribution Guide:** [Docs/DriverSigningGuide.md](Docs/DriverSigningGuide.md) *(Partner Center, EV Cert, Attestation Vs. WHCP/HLK)*
+- **Release Packaging:** Run `.\Installer\PackageRelease.ps1` To Publish A Self-Contained `win-x64` Bundle (`dist\SoundFork-win-x64.zip`) With `InstallSoundFork.ps1` And `UninstallSoundFork.ps1`.
 
 ## Verification Summary
 
 ### Verified Locally (Automated)
-- `SoundFork.Core.Tests` (**13/13** passing): SPSC ring buffer, sample/channel conversion, 44.1→48 kHz cubic resampling, ±200 ppm drift convergence, `0–500 ms` delay line, latency compensation math, feedback-loop guard, master volume scaling, per-device fault isolation, and calibration test-click generation.
-- `SoundFork.Devices.Tests` (**5/5** passing): Transport classification, Bluetooth HFP mono detection, 1-byte-packed `WAVEFORMATEXTENSIBLE` parsing, VB-CABLE detection, and `SoundFork Speaker` provider priority.
+- `SoundFork.Core.Tests` (**24/24** Passing): SPSC Ring Buffer & Frame Discard, Sample/Channel Conversion, 44.1→48 kHz Cubic Resampling, ±200–1500 ppm Drift Convergence, `0–500 ms` Delay Line, Transport-Aware Latency Compensation, Auto-Estimate Selection Rules, Acoustic Chirp Cross-Correlation, Feedback-Loop Guard, Master Volume Scaling, Per-Device Fault Isolation, Backlog Snap Recovery, And Calibration Test-Click Generation.
+- `SoundFork.Devices.Tests` (**5/5** Passing): Transport Classification, Bluetooth HFP Mono Detection, 1-Byte-Packed `WAVEFORMATEXTENSIBLE` Parsing, VB-CABLE Detection, And `SoundFork Speaker` Provider Priority.
 
 ### Real-Hardware & VM Test Notes
-- **Phase 1 & Phase 2** verified on real hardware (laptop speakers + Bluetooth speaker via VB-CABLE, live `0–500 ms` delay + Auto-estimate).
-- **Bluetooth Adapter Limit (Acceptance Test 2):** On a standard single-radio PC Bluetooth adapter, Windows (`BthA2dp.sys`) rejects a second concurrent Bluetooth A2DP stereo stream with `0x88890008` (`AUDCLNT_E_UNSUPPORTED_FORMAT`). SoundFork isolates the fault so remaining outputs continue playing; using two Bluetooth speakers simultaneously requires a USB Bluetooth audio transmitter or Windows 11 LE Audio-capable hardware.
-- **Phase 3 Driver (`SoundFork.Driver`):** Requires WDK (`portcls.h`) and VM test-signing per [docs/phase3-vm-driver-testing.md](docs/phase3-vm-driver-testing.md) (not compiled on a WDK-less host).
+- **Phase 1 & Phase 2** Verified On Real Hardware (Dual Output Mirroring, Live `0–500 ms` Delay + Auto-Estimate + Acoustic Mic Calibration).
+- **Bluetooth Adapter Limit (Acceptance Test 2):** On Some Single-Radio PC Bluetooth Adapters, Windows (`BthA2dp.sys`) May Reject A Second Concurrent Bluetooth A2DP Stereo Stream With `0x88890008` (`AUDCLNT_E_UNSUPPORTED_FORMAT`). SoundFork Isolates Any Faulted Output So Remaining Outputs Continue Playing.
+- **Phase 3 Driver (`SoundFork.Driver`):** Requires WDK (`portcls.h`) And VM Test-Signing Per [Docs/Phase3VmDriverTesting.md](Docs/Phase3VmDriverTesting.md) (Not Compiled On A WDK-Less Host).
