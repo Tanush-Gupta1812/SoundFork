@@ -40,13 +40,16 @@
 }
 #navigation .nav__overlay[hidden] { display: none; }
 #navigation .nav__overlay-head { display: flex; justify-content: space-between; align-items: center; }
+#navigation .nav__overlay-head .nav__logo { border-right: 0; padding-left: 0; min-width: 0; }
+#navigation .nav__close { width: 2.25rem; height: 2.25rem; }
 #navigation .nav__overlay-list { margin-top: 2rem; border-top: 1px solid var(--color-2); }
 #navigation .nav__overlay-list a {
   display: block; padding: 0.35em 0; border-bottom: 1px solid var(--color-2);
   font-family: var(--font-1); font-size: 2.4rem; font-weight: 600; line-height: 1.1; text-decoration: none;
 }
-#navigation .nav__overlay-foot { margin-top: auto; padding-top: 2rem; }
+#navigation .nav__overlay-foot { margin-top: auto; padding-top: 2rem; display: flex; flex-direction: column; gap: 0.35rem; }
 @media (max-width: 900px) {
+  #navigation .nav__top p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #navigation .nav__menu, #navigation .nav__rail, #navigation .nav__phone { display: none; }
   #navigation .nav__toggle { display: inline-grid; width: 2rem; height: 2rem; }
   #navigation .nav__logo { min-width: 0; font-size: 1.5rem; }

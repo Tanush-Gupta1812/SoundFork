@@ -118,7 +118,7 @@ export default function Nav() {
         </li>
       </ul>
       <div className="nav__overlay" id="menu" hidden={!open}>
-        <div className="nav__top">
+        <div className="nav__overlay-head">
           <a className="nav__logo" href="#opening" onClick={leaveMenu}>SoundFork</a>
           {" "}
           <button className="m-icon-btn nav__close" type="button" aria-label="Close the menu" ref={closeButton} onClick={closeMenu}>
@@ -130,15 +130,15 @@ export default function Nav() {
           </button>
         </div>
         <nav aria-label="Mobile menu">
-          <ul className="nav__m-list">
+          <ul className="nav__overlay-list">
             {LINKS.map(link => (
               <li key={link.href}>
-                <a className="m-text-2 nav__m-link" href={link.href} onClick={leaveMenu}>{link.label}</a>
+                <a href={link.href} onClick={leaveMenu}>{link.label}</a>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="nav__m-foot">
+        <div className="nav__overlay-foot">
           <p className="m-text-5"><a className="m-link" href={REPO_URL} target="_blank" rel="noreferrer">GitHub Repository</a></p>
           <p className="m-text-5">Windows 10 / 11 x64 · Offline · MIT</p>
         </div>
