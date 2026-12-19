@@ -32,5 +32,5 @@ csharp_style_namespace_declarations = file_scoped:warning
 csharp_prefer_braces = true:warning
 dotnet_diagnostic.IDE0005.severity = warning
 
-[tests/**.cs]
+[Tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
