@@ -1,0 +1,7 @@
+/* scene:exhale: from the HTML version's <style data-8b-part="scene:exhale"> block */
+@layer template.scenes {
+[data-8b-live] #footer { view-timeline: --footer-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #footer .ft-mark { transform-origin: 0% 50%; animation-name: footer-p-ft-mark-swell, footer-p-ft-mark-translate; animation-timeline: --footer-t1; animation-range: cover 0% cover 70vh; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+@keyframes footer-p-ft-mark-swell { 0% { scale: 1.075 1; -webkit-text-stroke-width: 0.022em; } 100% { scale: 1 1; -webkit-text-stroke-width: 0em; } }
+@keyframes footer-p-ft-mark-translate { 0% { translate: 0px 16%; } 100% { translate: 0px 0px; } }
+}

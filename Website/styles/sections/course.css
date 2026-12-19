@@ -1,0 +1,32 @@
+/* section:course: from the HTML version's <style data-8b-part="section:course"> block */
+@layer template.sections {
+#course { display: grid; grid-template-columns: minmax(0, 25fr) minmax(0, 75fr); border-top: 1px solid var(--color-2); }
+#course .cr-num {
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 1.25rem var(--space-1) 0.9rem; background: var(--color-2); color: var(--color-1);
+}
+#course .cr-num__n { position: sticky; bottom: 0.9rem; }
+#course .cr-main { padding-top: clamp(3rem, 6vw, 5.5rem); }
+#course .cr-h2 { padding: 0 var(--space-1) 0 clamp(1.5rem, 9vw, 9rem); }
+#course .cr-lead { margin: 1.5rem var(--space-1) 0 clamp(1.5rem, 9vw, 9rem); max-width: 36rem; }
+#course .cr-ledger { margin-top: clamp(2rem, 4vw, 3.5rem); border-top: 1px solid var(--color-2); }
+#course .cr-row {
+  display: grid; grid-template-columns: 6rem minmax(0, 13rem) minmax(0, 1fr); gap: 0.3rem 2rem; align-items: baseline;
+  padding: 1.2rem var(--space-1) 1.3rem; border-bottom: 1px solid var(--color-2);
+}
+#course .cr-row__wk, #course .cr-row__txt { color: var(--color-3); }
+#course .cr-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
+  padding: 1.6rem var(--space-1) 2.2rem;
+}
+#course .cr-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.8rem; }
+#course .cr-price .m-text-5 { color: var(--color-3); }
+@media (max-width: 900px) {
+  #course { grid-template-columns: 1fr; }
+  #course .cr-num { min-height: 9.5rem; }
+  #course .cr-num__n { position: static; font-size: 8.5rem; }
+  #course .cr-h2 { padding: 0 var(--space-1); }
+  #course .cr-lead { margin-left: var(--space-1); }
+  #course .cr-row { grid-template-columns: 1fr; }
+}
+}

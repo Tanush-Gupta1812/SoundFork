@@ -1,0 +1,55 @@
+/* section:navigation: from the HTML version's <style data-8b-part="section:navigation"> block */
+@layer template.sections {
+#navigation { position: sticky; top: -1.75rem; z-index: 50; }
+#navigation .nav__top {
+  display: flex; justify-content: space-between; gap: 1rem; align-items: center;
+  height: 1.75rem; padding: 0 var(--space-1); background: var(--color-1);
+}
+#navigation .nav__bar {
+  display: flex; align-items: stretch; height: 3.25rem;
+  border-block: 1px solid var(--color-2); background: var(--color-1);
+  transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1);
+}
+#navigation.is-hidden:not(:focus-within) .nav__bar { transform: translateY(-110%); }
+#navigation .nav__logo {
+  display: flex; align-items: center; padding: 0 var(--space-1) 0 var(--space-1);
+  border-right: 1px solid var(--color-2); min-width: 12rem;
+  font-family: var(--font-1); font-size: 1.75rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1;
+  text-decoration: none;
+}
+#navigation .nav__menu { margin-left: auto; display: flex; align-items: center; }
+#navigation .nav__list { display: flex; gap: 0.5rem; align-items: center; }
+#navigation .nav__end { display: flex; align-items: center; gap: 0.5rem; padding: 0 var(--space-1) 0 0.5rem; }
+#navigation .nav__cart { width: 2rem; height: 2rem; }
+#navigation .nav__count {
+  position: absolute; top: -0.45rem; right: -0.45rem; min-width: 1.05rem; height: 1.05rem; padding: 0 0.2rem;
+  display: grid; place-items: center; background: var(--color-2); color: var(--color-1);
+  font-size: 0.6875rem; font-weight: 600; line-height: 1;
+}
+#navigation .nav__count:empty, #navigation .nav__count[data-count="0"] { display: none; }
+#navigation .nav__toggle { display: none; }
+#navigation .nav__rail {
+  position: fixed; left: 0; top: 9.5rem; z-index: 40;
+  display: flex; flex-direction: column;
+}
+#navigation .nav__rail .m-icon-btn { width: 1.75rem; height: 1.75rem; margin-top: -1px; }
+#navigation .nav__rail .m-icon-btn svg { width: 0.9rem; height: 0.9rem; }
+#navigation .nav__overlay {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column;
+  padding: 1rem var(--space-1) 2rem; background: var(--color-1); overflow-y: auto;
+}
+#navigation .nav__overlay[hidden] { display: none; }
+#navigation .nav__overlay-head { display: flex; justify-content: space-between; align-items: center; }
+#navigation .nav__overlay-list { margin-top: 2rem; border-top: 1px solid var(--color-2); }
+#navigation .nav__overlay-list a {
+  display: block; padding: 0.35em 0; border-bottom: 1px solid var(--color-2);
+  font-family: var(--font-1); font-size: 2.4rem; font-weight: 600; line-height: 1.1; text-decoration: none;
+}
+#navigation .nav__overlay-foot { margin-top: auto; padding-top: 2rem; }
+@media (max-width: 900px) {
+  #navigation .nav__menu, #navigation .nav__rail, #navigation .nav__phone { display: none; }
+  #navigation .nav__toggle { display: inline-grid; width: 2rem; height: 2rem; }
+  #navigation .nav__logo { min-width: 0; font-size: 1.5rem; }
+  #navigation .nav__end { margin-left: auto; }
+}
+}

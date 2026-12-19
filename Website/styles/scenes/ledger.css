@@ -1,0 +1,8 @@
+/* scene:ledger: from the HTML version's <style data-8b-part="scene:ledger"> block */
+@layer template.scenes {
+[data-8b-live] #course .cr-ledger { position: relative; }
+[data-8b-live] #course .cr-arm { position: absolute; left: 0; top: 0; z-index: 0; width: 100%; height: 100px; background: var(--color-2); transform-origin: 0 0; pointer-events: none; transition: translate 0.45s linear(0, 0, 0.0001, 0.0006, 0.002, 0.0048, 0.0099, 0.0183, 0.0313, 0.0501, 0.0763, 0.1117, 0.1582, 0.2179, 0.2931, 0.3862, 0.5, 0.6138, 0.7069, 0.7821, 0.8418, 0.8883, 0.9237, 0.9499, 0.9688, 0.9817, 0.9901, 0.9952, 0.998, 0.9994, 0.9999, 1, 1), scale 0.45s linear(0, 0, 0.0001, 0.0006, 0.002, 0.0048, 0.0099, 0.0183, 0.0313, 0.0501, 0.0763, 0.1117, 0.1582, 0.2179, 0.2931, 0.3862, 0.5, 0.6138, 0.7069, 0.7821, 0.8418, 0.8883, 0.9237, 0.9499, 0.9688, 0.9817, 0.9901, 0.9952, 0.998, 0.9994, 0.9999, 1, 1); }
+[data-8b-live] #course .cr-row { position: relative; z-index: 1; transition: color 0.3s ease; }
+[data-8b-live] #course .cr-row > * { transition: color 0.25s ease 0.12s; }
+[data-8b-live] #course .cr-row.is-lit, [data-8b-live] #course .cr-row.is-lit > * { color: var(--color-1); }
+}

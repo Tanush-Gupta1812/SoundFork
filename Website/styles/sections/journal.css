@@ -1,0 +1,24 @@
+/* section:journal: from the HTML version's <style data-8b-part="section:journal"> block */
+@layer template.sections {
+#journal { padding: var(--space-2) var(--space-1); border-top: 1px solid var(--color-2); overflow-x: clip; }
+#journal .jr-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 1.5rem 3rem; align-items: end; }
+#journal .jr-lead { font-size: clamp(1.0625rem, 1.6vw, 1.375rem); line-height: 1.4; }
+#journal .jr-pile {
+  position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.5rem, 2vw, 1.5rem); margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+#journal .jr-photo { aspect-ratio: 4 / 5; }
+#journal .jr-buy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 3rem; align-items: center; margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+#journal .jr-facts {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+  background: var(--color-2); border: 1px solid var(--color-2);
+}
+#journal .jr-facts li { padding: 0.8rem 1rem; }
+#journal .jr-act { display: flex; align-items: center; gap: 1.25rem; }
+#journal .jr-price { font-size: clamp(2rem, 3.6vw, 3rem); }
+#journal .jr-status { grid-column: 1 / -1; min-height: 1.45em; color: var(--color-3); }
+@media (max-width: 900px) {
+  #journal .jr-head, #journal .jr-buy { grid-template-columns: 1fr; }
+  #journal .jr-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+}

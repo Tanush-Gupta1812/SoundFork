@@ -437,3 +437,5 @@ FodyWeavers.xsd
 .dotnet/
 .nuget/packages/
 dist/
+Website/.next/
+Website/out/

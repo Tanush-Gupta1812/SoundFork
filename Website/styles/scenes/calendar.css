@@ -1,0 +1,14 @@
+/* scene:calendar: from the HTML version's <style data-8b-part="scene:calendar"> block */
+@layer template.scenes {
+[data-8b-live] #live { scroll-margin-top: 52px; }
+[data-8b-live] #live .lv-list { view-timeline: --live-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #live .lv-list > li { animation-timeline: --live-t1; animation-range: cover calc(4vh - 5.4667vh * var(--i) + 6.6667% * var(--i)) cover calc(66.6667% + 6.6666% * var(--i) - 50.6667vh - 5.4666vh * var(--i)); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+@keyframes live-li-lv-row-translate-d { 0% { translate: var(--live-li-lv-row-translate-from, 8.516vw) 0px; } 100% { translate: 0px 0px; } }
+@keyframes live-li-lv-row-translate-m { 0% { translate: var(--live-li-lv-row-translate-from-m, 26px) 0px; } 100% { translate: 0px 0px; } }
+@media (min-width: 901px) {
+  [data-8b-live] #live .lv-list > li { animation-name: live-li-lv-row-translate-d; }
+}
+@media (max-width: 900px) {
+  [data-8b-live] #live .lv-list > li { animation-name: live-li-lv-row-translate-m; }
+}
+}

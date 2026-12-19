@@ -1,0 +1,12 @@
+/* tokens: from the HTML version's <style data-8b-part="tokens"> block */
+@layer template.tokens {
+:root {
+  --color-1: #ece9e4;
+  --color-2: #1c1a18;
+  --color-3: #57534d;
+  --color-4: #dcd8d1;
+  --font-1: "TikTok Sans", "TikTok Sans Fallback", "Arial", sans-serif;
+  --space-1: clamp(1rem, 3.2vw, 2.5rem);
+  --space-2: clamp(4.5rem, 10vw, 8.5rem);
+}
+}

@@ -1,0 +1,7 @@
+/* scene:opening: from the HTML version's <style data-8b-part="scene:opening"> block */
+@layer template.scenes {
+[data-8b-live] #opening .op-band.is-running { overflow: clip; }
+[data-8b-live] #opening .op-band.is-running .op-band__track { flex-wrap: nowrap; justify-content: flex-start; width: max-content; column-gap: 0; padding: 0; animation: op-band 46s linear infinite; }
+[data-8b-live] #opening .op-band.is-running .op-band__item { flex-wrap: nowrap; white-space: nowrap; padding: 0.22em 0 0.26em 0.45em; }
+[data-8b-live] #opening .op-band.is-running:hover .op-band__track, [data-8b-live] #opening .op-band.is-running:focus-within .op-band__track, [data-8b-live] #opening .op-band.is-running.is-idle .op-band__track { animation-play-state: paused; }
+}

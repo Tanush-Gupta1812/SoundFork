@@ -1,0 +1,17 @@
+/* section:founder: from the HTML version's <style data-8b-part="section:founder"> block */
+@layer template.sections {
+#founder {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 6vw, 6rem);
+  align-items: center; padding: var(--space-2) var(--space-1);
+}
+#founder .fd-photo { aspect-ratio: 4 / 5; }
+#founder .fd-photo img { object-position: 50% 30%; }
+#founder .fd-letter { display: grid; gap: 1rem; margin-top: 2rem; max-width: 38rem; font-size: clamp(1.125rem, 1.9vw, 1.55rem); line-height: 1.4; }
+#founder .fd-sign { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.8rem; margin-top: 2rem; }
+#founder .fd-role { color: var(--color-3); }
+#founder .fd-more { margin-top: 1rem; }
+@media (max-width: 900px) {
+  #founder { grid-template-columns: 1fr; }
+  #founder .fd-photo { width: 82%; }
+}
+}

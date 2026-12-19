@@ -1,0 +1,16 @@
+/* scene:circle: from the HTML version's <style data-8b-part="scene:circle"> block */
+@layer template.scenes {
+[data-8b-live] #teams { --teams-span: 120vh; --teams-unit: calc(var(--teams-span) / 1.53); margin-bottom: var(--teams-span); view-timeline: --teams-t block; view-timeline-inset: 0; animation-name: teams-pin; animation-timeline: --teams-t; animation-range: cover 100vh cover calc(100vh + var(--teams-span)); animation-timing-function: linear; animation-fill-mode: both; }
+@media (max-width: 900px) {
+  [data-8b-live] #teams { --teams-span: 100vh; }
+}
+[data-8b-live] #teams .tm-photo { animation-name: teams-photo; animation-timing-function: linear(0, 0.0001, 0.001, 0.0033, 0.0078, 0.0153, 0.0264, 0.0419, 0.0625, 0.089, 0.1221, 0.1625, 0.2109, 0.2682, 0.335, 0.412, 0.5, 0.588, 0.665, 0.7318, 0.7891, 0.8375, 0.8779, 0.911, 0.9375, 0.9581, 0.9736, 0.9847, 0.9922, 0.9967, 0.999, 0.9999, 1); animation-timeline: --teams-t; animation-range: cover calc(100vh + var(--teams-unit) * 0) cover calc(100vh + var(--teams-unit) * 1); animation-fill-mode: both; }
+[data-8b-live] #teams .tm-word { animation-name: teams-word; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-timeline: --teams-t; animation-range: cover calc(100vh + var(--teams-unit) * 0.25) cover calc(100vh + var(--teams-unit) * 1); animation-fill-mode: both; }
+[data-8b-live] #teams .tm-num__n { animation-name: teams-num; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-timeline: --teams-t; animation-range: cover calc(100vh + var(--teams-unit) * 0.5) cover calc(100vh + var(--teams-unit) * 1); animation-fill-mode: both; }
+[data-8b-live] #teams .tm-offer > * { animation-name: teams-offer; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-timeline: --teams-t; animation-range: cover calc(100vh + var(--teams-unit) * (0.5 + 0.06 * var(--teams-i, 0))) cover calc(100vh + var(--teams-unit) * (0.95 + 0.06 * var(--teams-i, 0))); animation-fill-mode: both; }
+@keyframes teams-pin { 0% { translate: 0px 0px; } 100% { translate: 0px var(--teams-span); } }
+@keyframes teams-photo { 0% { translate: var(--teams-x, 0px) var(--teams-y, 0px); scale: var(--teams-s, 1); } 100% { translate: 0px 0px; scale: 1; } }
+@keyframes teams-word { 0% { translate: -24% 0px; } 100% { translate: 0px 0px; } }
+@keyframes teams-num { 0% { translate: 0px 70%; } 100% { translate: 0px 0px; } }
+@keyframes teams-offer { 0% { translate: 0px 50px; } 100% { translate: 0px 0px; } }
+}

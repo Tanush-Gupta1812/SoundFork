@@ -1,0 +1,25 @@
+/* section:motivation: from the HTML version's <style data-8b-part="section:motivation"> block */
+@layer template.sections {
+#motivation { padding: var(--space-2) var(--space-1); overflow-x: clip; }
+#motivation .mv-head { position: relative; container-type: inline-size; }
+#motivation .mv-word { font-size: min(13rem, 100cqi * 0.74 / (var(--len) * 0.55)); }
+#motivation .mv-ast { position: absolute; right: 0; top: 0.4rem; width: clamp(2.4rem, 6.5cqi, 5.25rem); }
+#motivation .mv-body {
+  display: grid; grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); gap: 2rem;
+  align-items: end; margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+#motivation .mv-copy { max-width: 34rem; padding-bottom: 0.5rem; }
+#motivation .mv-box { display: inline-block; padding: 0.12em 0.4em 0.18em; border: 1px solid var(--color-2); font-size: clamp(2rem, 4.4vw, 3.8rem); }
+#motivation .mv-text { margin-top: 1.5rem; font-size: clamp(1.0625rem, 1.6vw, 1.375rem); line-height: 1.4; }
+#motivation .mv-rules { margin-top: 1.5rem; border-top: 1px solid var(--color-2); }
+#motivation .mv-rules li { padding: 0.65rem 0; border-bottom: 1px solid var(--color-2); }
+#motivation .mv-more { margin-top: 1.4rem; }
+#motivation .mv-note { margin-top: 1rem; color: var(--color-3); }
+#motivation .mv-photo { justify-self: end; width: min(100%, 30rem); aspect-ratio: 4 / 5; }
+#motivation .mv-photo img { height: 116%; margin-top: -8%; object-position: 50% 30%; }
+@media (max-width: 900px) {
+  #motivation .mv-word { font-size: min(13rem, 100cqi * 0.84 / (var(--len) * 0.55)); }
+  #motivation .mv-body { grid-template-columns: 1fr; }
+  #motivation .mv-photo { order: -1; width: 80%; }
+}
+}

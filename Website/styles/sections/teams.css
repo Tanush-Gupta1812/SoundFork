@@ -1,0 +1,32 @@
+/* section:teams: from the HTML version's <style data-8b-part="section:teams"> block */
+@layer template.sections {
+#teams { position: relative; padding: clamp(2.5rem, 5vw, 4rem) var(--space-1); background: var(--color-1); border-top: 1px solid var(--color-2); overflow: clip; }
+#teams .tm-head { position: relative; container-type: inline-size; }
+#teams .tm-word { font-size: min(13rem, 100cqi * 0.64 / (var(--len) * 0.55)); }
+#teams .tm-ast { position: absolute; right: 0; top: 0.4rem; width: clamp(2.4rem, 6.5cqi, 5.25rem); }
+#teams .tm-grid {
+  display: grid; grid-template-columns: minmax(0, 17fr) minmax(0, 40fr) minmax(0, 43fr);
+  margin-top: clamp(1.25rem, 2.5vw, 2rem); border: 1px solid var(--color-2);
+}
+#teams .tm-num { display: flex; align-items: flex-end; padding: 1rem 1.25rem 0.8rem; background: var(--color-2); color: var(--color-1); }
+#teams .tm-num__n { font-size: clamp(6rem, 11vw, 10rem); }
+#teams .tm-photo { position: relative; z-index: 2; aspect-ratio: 1; border-width: 0 1px; }
+#teams .tm-offer { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.4rem clamp(1.25rem, 3vw, 2.5rem); }
+#teams .tm-h2 { font-size: clamp(2rem, 3.6vw, 3.3rem); }
+#teams .tm-formats { border-top: 1px solid var(--color-2); }
+#teams .tm-format { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--color-2); }
+#teams .tm-format .m-text-5 { grid-column: 1 / -1; color: var(--color-3); }
+#teams .tm-price { white-space: nowrap; }
+#teams .tm-note { color: var(--color-3); }
+@media (max-width: 900px) {
+  #teams { display: flex; flex-direction: column; }
+  #teams .tm-grid { display: contents; }
+  #teams .tm-photo { order: 1; aspect-ratio: 4 / 5; border-width: 1px; }
+  #teams .tm-photo img { object-position: 42% 50%; }
+  #teams .tm-head { order: 2; margin-top: 1.5rem; }
+  #teams .tm-word { font-size: min(13rem, 100cqi * 0.8 / (var(--len) * 0.55)); }
+  #teams .tm-num { order: 3; min-height: 7.5rem; margin-top: 1.25rem; }
+  #teams .tm-num__n { font-size: 6.5rem; }
+  #teams .tm-offer { order: 4; padding: 1.25rem var(--space-1); border: 1px solid var(--color-2); border-top: 0; }
+}
+}

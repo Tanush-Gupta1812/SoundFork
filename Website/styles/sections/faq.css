@@ -1,0 +1,27 @@
+/* section:faq: from the HTML version's <style data-8b-part="section:faq"> block */
+@layer template.sections {
+#faq {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 5vw, 5rem);
+  padding: var(--space-2) var(--space-1); border-top: 1px solid var(--color-2);
+}
+#faq .fq-side { align-self: start; position: sticky; top: 6rem; }
+#faq .fq-note { display: flex; gap: 0.6rem; margin-top: 1.5rem; max-width: 22rem; color: var(--color-3); }
+#faq .fq-note .m-ast { width: 0.9rem; flex: none; margin-top: 0.2rem; }
+#faq .fq-list { border-top: 1px solid var(--color-2); }
+#faq .fq-item { border-bottom: 1px solid var(--color-2); }
+#faq .fq-q { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.2rem 0; cursor: pointer; list-style: none; }
+#faq .fq-q::-webkit-details-marker { display: none; }
+#faq .fq-icon { position: relative; flex: none; width: 1.1rem; height: 1.1rem; }
+#faq .fq-icon::before, #faq .fq-icon::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px;
+  background: currentColor; transition: transform 0.3s ease;
+}
+#faq .fq-icon::after { transform: rotate(90deg); }
+#faq .fq-item[open] .fq-icon::after { transform: rotate(0deg); }
+#faq .fq-a { max-width: 44rem; padding: 0 3rem 1.4rem 0; color: var(--color-3); }
+@media (max-width: 900px) {
+  #faq { grid-template-columns: 1fr; }
+  #faq .fq-side { position: static; }
+  #faq .fq-a { padding-right: 0; }
+}
+}

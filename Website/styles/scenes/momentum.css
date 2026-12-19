@@ -1,0 +1,28 @@
+/* scene:momentum: from the HTML version's <style data-8b-part="scene:momentum"> block */
+@layer template.scenes {
+[data-8b-live] #motivation { scroll-margin-top: 52px; }
+[data-8b-live] #motivation { timeline-scope: --motivation-t1, --motivation-t2; }
+[data-8b-live] #motivation .mv-word { view-timeline: --motivation-t2 block; view-timeline-inset: 0; }
+[data-8b-live] #motivation .mv-word .w, [data-8b-live] #motivation .mv-word .c { display: inline-block; }
+[data-8b-live] #motivation .mv-word .c, [data-8b-live] #motivation .mv-ast { animation-timeline: --motivation-t2; animation-range: cover 0% cover 72vh; animation-fill-mode: both; }
+[data-8b-live] #motivation .mv-word .c { animation-name: motivation-char; animation-timing-function: linear(0, 0.002, 0.0078, 0.0176, 0.0313, 0.0488, 0.0703, 0.0957, 0.125, 0.1582, 0.1953, 0.2363, 0.2813, 0.3301, 0.3828, 0.4395, 0.5, 0.5605, 0.6172, 0.6699, 0.7188, 0.7637, 0.8047, 0.8418, 0.875, 0.9043, 0.9297, 0.9512, 0.9688, 0.9824, 0.9922, 0.998, 1); }
+[data-8b-live] #motivation .mv-ast { animation-name: motivation-ast; animation-timing-function: linear; }
+[data-8b-live] #motivation .mv-word .c:nth-child(10n+1) { --motivation-from: 72%; }
+[data-8b-live] #motivation .mv-word .c:nth-child(10n+2) { --motivation-from: -44%; }
+[data-8b-live] #motivation .mv-word .c:nth-child(10n+3) { --motivation-from: 96%; }
+[data-8b-live] #motivation .mv-word .c:nth-child(10n+4) { --motivation-from: -22%; }
+[data-8b-live] #motivation .mv-word .c:nth-child(10n+5) { --motivation-from: 58%; }
+[data-8b-live] #motivation .mv-word .c:nth-child(10n+6) { --motivation-from: -62%; }
+[data-8b-live] #motivation .mv-word .c:nth-child(10n+7) { --motivation-from: 30%; }
+[data-8b-live] #motivation .mv-word .c:nth-child(10n+8) { --motivation-from: 86%; }
+[data-8b-live] #motivation .mv-word .c:nth-child(10n+9) { --motivation-from: -36%; }
+[data-8b-live] #motivation .mv-word .c:nth-child(10n+10) { --motivation-from: 48%; }
+@keyframes motivation-char { 0% { translate: 0px var(--motivation-from, 0%); } 100% { translate: 0px 0px; } }
+@keyframes motivation-ast { 0% { rotate: -150deg; } 100% { rotate: 0deg; } }
+[data-8b-live] #motivation .m-frame { view-timeline: --motivation-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #motivation .m-frame > img, [data-8b-live] #motivation .m-text-2 { animation-timeline: --motivation-t1; animation-range: cover 0% cover 100%; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+[data-8b-live] #motivation .m-frame > img { animation-name: motivation-figure-m-frame-img-translate; }
+[data-8b-live] #motivation .m-text-2 { animation-name: motivation-h2-m-text-2-translate; }
+@keyframes motivation-figure-m-frame-img-translate { 0% { translate: 0px -6%; } 100% { translate: 0px 6%; } }
+@keyframes motivation-h2-m-text-2-translate { 0% { translate: 0px 45px; } 100% { translate: 0px -45px; } }
+}
