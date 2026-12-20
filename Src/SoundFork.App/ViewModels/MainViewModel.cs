@@ -690,15 +690,20 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task InstallDriverAsync()
     {
-        string infPath = Path.Combine(AppContext.BaseDirectory, "driver", "SoundForkSpeaker.inf");
-        if (!File.Exists(infPath))
+        string driverDir = Path.Combine(AppContext.BaseDirectory, "driver");
+        string sfInf = Path.Combine(driverDir, "SoundForkSpeaker.inf");
+        string vadInf = Path.Combine(driverDir, "VirtualAudioDriver.inf");
+
+        string? infPath = File.Exists(sfInf) ? sfInf : File.Exists(vadInf) ? vadInf : null;
+        string hardwareId = File.Exists(sfInf) ? @"ROOT\SoundForkSpeaker" : @"ROOT\VirtualAudioDriver";
+        if (infPath is null)
         {
-            DriverStatusMessage = "SoundFork Speaker Driver Package (driver\\SoundForkSpeaker.inf) Is Not Included In This Build. Install VB-CABLE Or Build The Phase 3 WDK Driver In A VM.";
+            DriverStatusMessage = "No Virtual Audio Driver Package Found In driver\\. Re-run SoundFork-Setup Or Build SoundFork.Driver.";
             return;
         }
 
         DriverStatusMessage = string.Empty;
-        if (await SoundFork.Devices.DriverInstaller.InstallDriverAsync(infPath, CancellationToken.None).ConfigureAwait(true))
+        if (await SoundFork.Devices.DriverInstaller.InstallDriverAsync(infPath, hardwareId, CancellationToken.None).ConfigureAwait(true))
         {
             DriverStatusMessage = "Driver Installed. Refreshing Audio Devices...";
             RefreshDevices();
@@ -712,8 +717,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task UninstallDriverAsync()
     {
+        string driverDir = Path.Combine(AppContext.BaseDirectory, "driver");
+        bool hasSf = File.Exists(Path.Combine(driverDir, "SoundForkSpeaker.inf"));
+        string infName = hasSf ? "SoundForkSpeaker.inf" : "VirtualAudioDriver.inf";
+        string hardwareId = hasSf ? @"ROOT\SoundForkSpeaker" : @"ROOT\VirtualAudioDriver";
+
         DriverStatusMessage = string.Empty;
-        if (await SoundFork.Devices.DriverInstaller.UninstallDriverAsync("SoundForkSpeaker.inf", CancellationToken.None).ConfigureAwait(true))
+        if (await SoundFork.Devices.DriverInstaller.UninstallDriverAsync(hardwareId, infName, CancellationToken.None).ConfigureAwait(true))
         {
             DriverStatusMessage = "Driver Uninstalled.";
             RefreshDevices();

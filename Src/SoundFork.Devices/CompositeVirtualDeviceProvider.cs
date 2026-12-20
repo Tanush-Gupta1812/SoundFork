@@ -3,10 +3,11 @@ using SoundFork.Core;
 namespace SoundFork.Devices;
 
 /// <summary>
-/// Prefers the native SoundFork Speaker driver (Phase 3) and falls back to VB-CABLE (Phase 2) if present.
+/// Prefers the native SoundFork Speaker driver, then Virtual-Audio-Driver (MIT), then VB-CABLE.
 /// </summary>
 public sealed class CompositeVirtualDeviceProvider(
     SoundForkDriverProvider primaryProvider,
+    VirtualAudioDriverProvider openSourceProvider,
     VbCableVirtualDeviceProvider fallbackProvider) : IVirtualDeviceProvider
 {
     public string VirtualDeviceName => primaryProvider.VirtualDeviceName;
@@ -16,12 +17,14 @@ public sealed class CompositeVirtualDeviceProvider(
     public AudioDeviceInfo? FindVirtualEndpoint(IReadOnlyList<AudioDeviceInfo> renderDevices)
     {
         return primaryProvider.FindVirtualEndpoint(renderDevices)
+            ?? openSourceProvider.FindVirtualEndpoint(renderDevices)
             ?? fallbackProvider.FindVirtualEndpoint(renderDevices);
     }
 
     public bool IsVirtualEndpoint(AudioDeviceInfo? device)
     {
         return primaryProvider.IsVirtualEndpoint(device)
+            || openSourceProvider.IsVirtualEndpoint(device)
             || fallbackProvider.IsVirtualEndpoint(device);
     }
 }

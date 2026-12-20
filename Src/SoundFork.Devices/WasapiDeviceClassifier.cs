@@ -27,7 +27,8 @@ public static class WasapiDeviceClassifier
         }
 
         if (friendlyName.Contains("VB-Audio", StringComparison.OrdinalIgnoreCase) ||
-            friendlyName.Contains("SoundFork Speaker", StringComparison.OrdinalIgnoreCase))
+            friendlyName.Contains("SoundFork Speaker", StringComparison.OrdinalIgnoreCase) ||
+            friendlyName.Contains("Virtual Audio Driver", StringComparison.OrdinalIgnoreCase))
         {
             return DeviceTransportKind.Virtual;
         }

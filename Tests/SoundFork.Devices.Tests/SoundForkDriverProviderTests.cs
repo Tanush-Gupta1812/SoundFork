@@ -8,7 +8,7 @@ public sealed class SoundForkDriverProviderTests
     [Fact]
     public void CompositeProvider_PrefersSoundForkSpeakerOverVbCable()
     {
-        CompositeVirtualDeviceProvider provider = new(new(), new());
+        CompositeVirtualDeviceProvider provider = new(new(), new(), new());
         List<AudioDeviceInfo> devices =
         [
             new("vb-1", "CABLE Input (VB-Audio Virtual Cable)", DeviceTransportKind.Virtual, true, false, null),

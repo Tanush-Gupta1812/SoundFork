@@ -37,6 +37,7 @@ public sealed partial class App : Application
         services.AddSingleton<IAudioDeviceProvider>(sp => sp.GetRequiredService<WasapiDeviceProvider>());
         services.AddSingleton<IAcousticSyncCalibrator, WasapiAcousticSyncCalibrator>();
         services.AddSingleton<SoundForkDriverProvider>();
+        services.AddSingleton<VirtualAudioDriverProvider>();
         services.AddSingleton<VbCableVirtualDeviceProvider>();
         services.AddSingleton<IVirtualDeviceProvider, CompositeVirtualDeviceProvider>();
         services.AddSingleton<MirroringEngine>();
